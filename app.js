@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const DEFAULT_API = "https://workers.dev";
+const DEFAULT_API = "https://jarvis-api.gmarquina292.workers.dev";
 const state = {
   api: localStorage.getItem("jarvis_api") || DEFAULT_API,
   range: "10m",
@@ -49,7 +49,7 @@ function chartOptions(yTitle) {
     scales: {
       x: { ticks: { color: "#91abc5", maxTicksLimit: 9 }, grid: { color: "#173957" } },
       y: { ticks: { color: "#16baf5" }, grid: { color: "#173957" }, title: { display: true, text: yTitle, color: "#16baf5" } },
-      y1: { position: "right", ticks: { color: "#ff9d24" }, grid: { drawOnChartArea: false }, title: { display: true, text: "Corriente (A)", color: "#ff9d24" } }
+      y1: { position: "right", beginAtZero: true, ticks: { color: "#ff9d24" }, grid: { drawOnChartArea: false }, title: { display: true, text: "Corriente (A)", color: "#ff9d24" } }
     }
   };
 }
@@ -208,3 +208,49 @@ async function liveTick() {
 function navigate(page) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   $("page-" + page).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  $("page-title").textContent = titles[page];
+}
+document.querySelectorAll(".nav-item").forEach(b => b.addEventListener("click", () => navigate(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.go)));
+document.querySelectorAll("[data-range]").forEach(b => b.addEventListener("click", async () => {
+  state.range = b.dataset.range;
+  document.querySelectorAll("[data-range]").forEach(x => x.classList.toggle("selected", x === b));
+  if (state.api) await liveTick();
+}));
+
+$("api-url").value = state.api;
+$("save-settings").addEventListener("click", () => {
+  state.api = $("api-url").value.trim().replace(/\/$/, "");
+  localStorage.setItem("jarvis_api", state.api);
+  $("settings-result").textContent = state.api ? "URL guardada. Verificando servidor y base de datos…" : "URL eliminada. La interfaz volverá al modo demostración.";
+  clearInterval(state.timer);
+  liveTick();
+  state.timer = setInterval(liveTick, Number($("refresh-rate").value));
+});
+$("refresh-rate").addEventListener("change", () => {
+  clearInterval(state.timer);
+  state.timer = setInterval(liveTick, Number($("refresh-rate").value));
+});
+$("test-api").addEventListener("click", async () => {
+  try {
+    const candidate = $("api-url").value.trim().replace(/\/$/, "");
+    if (!candidate) throw new Error("Escribe primero la URL de tu API.");
+    const result = await fetch(candidate + "/api/health", { cache: "no-store" });
+    if (!result.ok) throw new Error("La API respondió " + result.status);
+    const data = await result.json();
+    if (data.estado !== "OK") throw new Error("El servidor no confirmó estado OK.");
+    $("settings-result").textContent = "Conexión correcta: servidor activo y base de datos " + data.base_datos + ".";
+  } catch (error) {
+    $("settings-result").textContent = "Prueba fallida: " + error.message;
+  }
+});
+$("capture-button").addEventListener("click", () => {
+  alert("La captura de forma de onda todavía requiere instalar el circuito de adquisición aislado y el firmware específico en el ESP32. El PZEM-004T no entrega muestras instantáneas de la onda.");
+});
+
+makeDemo();
+initCharts();
+if (!state.api) demoTick();
+liveTick();
+state.timer = setInterval(liveTick, Number($("refresh-rate").value || 2800));
