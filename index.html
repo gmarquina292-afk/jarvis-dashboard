@@ -74,7 +74,16 @@
         <div class="stat-strip">
           <div><span>Voltaje máximo</span><b id="hist-max-v">-- V</b></div><div><span>Voltaje mínimo</span><b id="hist-min-v">-- V</b></div><div><span>Voltaje promedio</span><b id="hist-avg-v">-- V</b></div><div><span>Corriente promedio</span><b id="hist-avg-i">-- A</b></div>
         </div>
-        <p class="helper">En modo real, la API entregará registros con fecha y hora. El navegador no almacena el histórico: lo consulta en el servidor.</p>
+        <article class="panel table-panel">
+          <div class="panel-title"><div><span class="panel-icon">▤</span><div><h2>Últimas mediciones almacenadas</h2><p>Registros recuperados desde Cloudflare D1</p></div></div><span id="measurements-count" class="pill">0 registros</span></div>
+          <div class="table-scroll">
+            <table class="measurements-table">
+              <thead><tr><th>Fecha y hora</th><th>Voltaje (V)</th><th>Corriente (A)</th><th>Potencia (W)</th><th>Energía (kWh)</th><th>Fdp</th><th>Frecuencia (Hz)</th></tr></thead>
+              <tbody id="measurements-body"><tr><td colspan="7" class="empty-row">Esperando datos de la API…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+        <p class="helper">El histórico se consulta desde Cloudflare D1. Los datos se conservan en el servidor, no solamente en el navegador.</p>
       </section>
 
       <section class="page" id="page-onda">

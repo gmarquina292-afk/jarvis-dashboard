@@ -1,76 +1,29 @@
-# JARVIS Dashboard (versión inicial)
+# JARVIS Dashboard
 
-Interfaz web adaptable para monitoreo eléctrico ESP32 + PZEM-004T.
+Interfaz web de monitoreo eléctrico para ESP32 + PZEM-004T.
 
-## Qué incluye
-- Inicio con tarjetas de voltaje, corriente, factor de potencia, potencia y energía.
-- Histórico con curvas de voltaje y corriente, doble eje y rangos de tiempo.
-- Sección de forma de onda con botón de captura bajo demanda.
-- Configuración de URL de API.
-- Secciones Acerca de y navegación adaptable a móvil.
-- Modo demostración claramente identificado.
+## Publicación
 
-## Importante
-Esta versión es la **interfaz inicial**. Sin una API conectada, muestra datos simulados. No representa mediciones reales ni captura una onda real. La captura requiere hardware de adquisición aislado y un backend que implemente el endpoint correspondiente.
+Sube `index.html`, `styles.css`, `app.js` y `README.md` a la raíz de tu repositorio GitHub y activa GitHub Pages desde `Settings > Pages`.
 
-## Contrato esperado de la API
-Configura la URL base en Configuración. El frontend consulta:
+## Conexión con Cloudflare
 
-### GET `/api/latest`
-```json
-{
-  "voltage": 110.23,
-  "current": 0.28,
-  "power": 31.06,
-  "energy": 0.682,
-  "pf": 0.98,
-  "frequency": 60,
-  "timestamp": "2026-12-27T12:00:00.000Z"
-}
-```
+La interfaz viene configurada para consultar la API pública:
 
-### GET `/api/history?range=10m`
-```json
-{
-  "items": [
-    {
-      "timestamp": "2026-12-27T12:00:00.000Z",
-      "voltage": 110.23,
-      "current": 0.28
-    }
-  ]
-}
-```
+`https://jarvis-api.gmarquina292.workers.dev`
 
-Los valores de `range` son `5m`, `10m`, `30m`, `1h` y `24h`.
+La API debe exponer estas rutas:
 
-### POST `/api/wave/capture`
-Solicitud inicial:
-```json
-{"device":"esp32-main"}
-```
-Este endpoint es un marcador de integración: debe ser implementado en el backend y conectado al sistema de adquisición rápida.
+- `GET /api/health`
+- `GET /api/ultima`
+- `GET /api/mediciones?limit=5000&desde=<fecha ISO>`
 
-La API debe habilitar CORS para el dominio GitHub Pages donde se publique el sitio. No se deben colocar claves privadas, contraseñas ni tokens de administración en los archivos frontend.
+La interfaz no incluye ni necesita la clave secreta de escritura. La clave `API_KEY` debe permanecer únicamente en Cloudflare y en el firmware del ESP32.
 
-## Publicar en GitHub Pages
-1. Crea o inicia sesión en https://github.com
-2. Pulsa **New repository**.
-3. Pon como nombre `jarvis-dashboard`.
-4. Selecciona **Public** y crea el repositorio.
-5. En el repositorio pulsa **Add file → Upload files**.
-6. Sube `index.html`, `styles.css`, `app.js` y `README.md` (los archivos, no solamente el ZIP).
-7. Pulsa **Commit changes**.
-8. Ve a **Settings → Pages**.
-9. En **Build and deployment**, selecciona **Deploy from a branch**.
-10. Elige la rama `main` y la carpeta `/ (root)`. Pulsa **Save**.
-11. Espera a que GitHub publique el sitio. La dirección será:
-   `https://TU-USUARIO.github.io/jarvis-dashboard/`
+## Campos esperados
 
-## Conectar la API
-1. Abre el sitio publicado.
-2. Entra en **Configuración**.
-3. Pega la URL pública de tu API.
-4. Pulsa **Guardar configuración** y **Probar conexión**.
+La API devuelve los nombres de columnas de D1: `fecha_hora`, `voltaje`, `corriente`, `potencia`, `energia`, `factor_potencia`, `frecuencia`.
 
-Para datos reales, la API debe cumplir el contrato anterior y permitir solicitudes CORS desde el dominio del dashboard.
+## Importante sobre la forma de onda
+
+El PZEM-004T entrega magnitudes eléctricas calculadas, pero no proporciona una serie de muestras instantáneas para reconstruir la forma de onda. La captura real requiere un circuito de adquisición aislado y un firmware de muestreo específico. La gráfica ilustrativa no debe interpretarse como una medición real.
