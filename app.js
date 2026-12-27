@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const DEFAULT_API = "https://jarvis-api.gmarquina292.workers.dev";
+const DEFAULT_API = "https://workers.dev";
 const state = {
   api: localStorage.getItem("jarvis_api") || DEFAULT_API,
   range: "10m",
